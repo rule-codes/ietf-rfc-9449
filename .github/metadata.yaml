@@ -1,0 +1,2 @@
+description: Use this package when an OAuth 2.0 client proves possession of a key with a DPoP proof, or a server checks one: the proof of RFC 9449 over the JSON Web Token of ietf-rfc-7519, its fields, the DPoP scheme and the `cnf` claim.
+class: standard
