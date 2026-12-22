@@ -5,7 +5,7 @@ public import IETF_RFC_7519
 
 extension IETF.RFC.`9449` {
 
-    @frozen public struct Proof: Hashable, Sendable {
+    @frozen public struct Proof: Hashable {
 
         public let token: IETF.RFC.`7519`.JWT
 
@@ -46,9 +46,5 @@ extension IETF.RFC.`9449`.Proof {
 
     public var signature: [Byte] { token.signature }
 
-    public var text: String { token.description }
-}
-
-extension IETF.RFC.`9449`.Proof: CustomStringConvertible {
-    public var description: String { text }
+    public var text: String { token.rawValue }
 }

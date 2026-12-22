@@ -2,7 +2,7 @@ public import IETF_RFC
 
 extension IETF.RFC.`9449` {
 
-    @frozen public struct Error: Swift.Error, Hashable, Sendable {
+    @frozen public struct Error: Swift.Error, Hashable {
 
         public let code: IETF.RFC.`9449`.Code
 

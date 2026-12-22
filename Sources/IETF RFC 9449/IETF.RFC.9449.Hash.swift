@@ -5,7 +5,7 @@ import IETF_RFC_4648
 
 extension IETF.RFC.`9449` {
 
-    @frozen public struct Hash: Hashable, Sendable {
+    @frozen public struct Hash: Hashable {
 
         public let digest: [Byte]
 
@@ -35,8 +35,4 @@ extension IETF.RFC.`9449`.Hash {
     public var text: String {
         String(ascii: IETF.RFC.`4648`.Base64.URL.encode(digest, padding: .omitted))
     }
-}
-
-extension IETF.RFC.`9449`.Hash: CustomStringConvertible {
-    public var description: String { text }
 }

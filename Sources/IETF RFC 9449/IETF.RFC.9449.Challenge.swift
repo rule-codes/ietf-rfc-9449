@@ -2,7 +2,7 @@ public import IETF_RFC
 
 extension IETF.RFC.`9449` {
 
-    @frozen public struct Challenge: Hashable, Sendable {
+    @frozen public struct Challenge: Hashable {
 
         public var realm: String?
 

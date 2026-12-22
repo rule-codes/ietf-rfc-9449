@@ -3,7 +3,7 @@ public import IETF_RFC_8259
 
 extension IETF.RFC.`9449`.Proof {
 
-    @frozen public struct Header: Hashable, Sendable {
+    @frozen public struct Header: Hashable {
 
         public let algorithm: String
 

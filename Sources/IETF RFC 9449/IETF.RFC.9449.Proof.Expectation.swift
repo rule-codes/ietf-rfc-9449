@@ -2,7 +2,7 @@ public import IETF_RFC
 
 extension IETF.RFC.`9449`.Proof {
 
-    @frozen public struct Expectation: Hashable, Sendable {
+    @frozen public struct Expectation: Hashable {
 
         public var method: String
 

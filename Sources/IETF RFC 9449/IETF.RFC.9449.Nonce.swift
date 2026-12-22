@@ -2,7 +2,7 @@ public import IETF_RFC
 
 extension IETF.RFC.`9449` {
 
-    @frozen public struct Nonce: Hashable, Sendable {
+    @frozen public struct Nonce: Hashable {
 
         public let value: String
 
@@ -22,8 +22,4 @@ extension IETF.RFC.`9449` {
             self.value = value
         }
     }
-}
-
-extension IETF.RFC.`9449`.Nonce: CustomStringConvertible {
-    public var description: String { value }
 }

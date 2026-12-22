@@ -2,7 +2,7 @@ public import IETF_RFC
 
 extension IETF.RFC.`9449` {
 
-    @frozen public enum Code: String, Hashable, Sendable, CaseIterable {
+    @frozen public enum Code: String, Hashable, CaseIterable {
 
         case invalidRequest = "invalid_request"
 

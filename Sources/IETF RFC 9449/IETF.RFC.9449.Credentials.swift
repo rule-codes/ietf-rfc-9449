@@ -2,7 +2,7 @@ public import IETF_RFC
 
 extension IETF.RFC.`9449` {
 
-    @frozen public struct Credentials: Hashable, Sendable {
+    @frozen public struct Credentials: Hashable {
 
         public let token: String
 
@@ -50,8 +50,4 @@ extension IETF.RFC.`9449`.Credentials {
             false
         }
     }
-}
-
-extension IETF.RFC.`9449`.Credentials: CustomStringConvertible {
-    public var description: String { field }
 }

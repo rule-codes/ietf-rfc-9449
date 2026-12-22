@@ -3,7 +3,7 @@ public import IETF_RFC_8259
 
 extension IETF.RFC.`9449` {
 
-    @frozen public struct Confirmation: Hashable, Sendable {
+    @frozen public struct Confirmation: Hashable {
 
         public let thumbprint: IETF.RFC.`9449`.Hash
 

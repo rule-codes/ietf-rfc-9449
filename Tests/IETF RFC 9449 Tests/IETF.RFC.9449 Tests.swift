@@ -88,6 +88,22 @@ extension `IETF.RFC.9449 Tests`.`RFC Example` {
     }
 
     @Test
+    func `4.2 an unsigned proof has the signing input of the proof signed from it`() throws {
+        let unsigned = try IETF.RFC.`9449`.Proof.Unsigned(
+            header: .init(algorithm: "ES256", key: `IETF.RFC.9449 Tests`.key),
+            claims: .init(
+                identifier: "-BwC3ESc6acc2lTc",
+                method: "POST",
+                target: "https://server.example.com/token",
+                issued: 1_562_262_616
+            )
+        )
+        let proof = try unsigned.signed([1, 2, 3].map(Byte.init(bitPattern:)))
+        #expect(!unsigned.signingInput.isEmpty)
+        #expect(unsigned.signingInput == proof.signingInput)
+    }
+
+    @Test
     func `7.1 the example credentials and challenge`() throws {
         let credentials = try IETF.RFC.`9449`.Credentials(
             field: "DPoP Kz~8mXK1EalYznwH-LC-1fBAo.4Ljp~zsPE_NeO.gxU"
@@ -262,7 +278,7 @@ extension `IETF.RFC.9449 Tests`.`Edge Case` {
             signature: [Byte(bitPattern: 1)]
         )
         #expect(throws: IETF.RFC.`9449`.Error(.invalidProof, reason: "the type is 'JWT', not 'dpop+jwt'")) {
-            try IETF.RFC.`9449`.Proof(jwt.description)
+            try IETF.RFC.`9449`.Proof(jwt.rawValue)
         }
         let parts = `IETF.RFC.9449 Tests`.example.split(separator: ".")
         #expect(throws: IETF.RFC.`9449`.Error(.invalidProof, reason: "the proof has no signature")) {
@@ -301,5 +317,6 @@ extension `IETF.RFC.9449 Tests`.`Edge Case` {
         #expect(throws: IETF.RFC.`9449`.Error.self) { try IETF.RFC.`9449`.Credentials(field: "Bearer abc") }
         #expect(throws: IETF.RFC.`9449`.Error.self) { try IETF.RFC.`9449`.Credentials(field: "DPoP ab=cd") }
         #expect(throws: IETF.RFC.`9449`.Error.self) { try IETF.RFC.`9449`.Credentials(field: "DPoP") }
+        #expect(throws: IETF.RFC.`9449`.Error.self) { try IETF.RFC.`9449`.Credentials(field: "DPoP   ") }
     }
 }
