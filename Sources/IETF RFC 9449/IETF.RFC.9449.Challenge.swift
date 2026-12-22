@@ -57,7 +57,7 @@ extension IETF.RFC.`9449`.Challenge {
 extension IETF.RFC.`9449`.Challenge {
 
     public init(field: String) throws(IETF.RFC.`9449`.Error) {
-        var scanner = Scanner(Array(field))
+        var scanner = Scanner(field)
         scanner.skipSpace()
         let scheme = scanner.token()
         guard scheme.lowercased() == IETF.RFC.`9449`.Credentials.scheme.lowercased() else {

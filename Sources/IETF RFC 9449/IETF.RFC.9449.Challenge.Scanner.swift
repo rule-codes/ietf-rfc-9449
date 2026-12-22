@@ -4,40 +4,39 @@ extension IETF.RFC.`9449`.Challenge {
 
     struct Scanner {
 
-        let characters: [Character]
+        let text: String
 
-        var index: Int
+        var index: String.Index
 
-        init(_ characters: [Character]) {
-            self.characters = characters
-            self.index = 0
+        init(_ text: String) {
+            self.text = text
+            self.index = text.startIndex
         }
     }
 }
 
 extension IETF.RFC.`9449`.Challenge.Scanner {
 
-    var isAtEnd: Bool { index >= characters.count }
+    var isAtEnd: Bool { index == text.endIndex }
 
     mutating func skipSpace() {
-        while !isAtEnd, characters[index] == " " || characters[index] == "\t" {
-            index += 1
+        while !isAtEnd, text[index] == " " || text[index] == "\t" {
+            text.formIndex(after: &index)
         }
     }
 
     mutating func take(_ character: Character) -> Bool {
-        guard !isAtEnd, characters[index] == character else { return false }
-        index += 1
+        guard !isAtEnd, text[index] == character else { return false }
+        text.formIndex(after: &index)
         return true
     }
 
     mutating func token() -> String {
-        var result = ""
-        while !isAtEnd, Self.isTokenCharacter(characters[index]) {
-            result.append(characters[index])
-            index += 1
+        let start = index
+        while !isAtEnd, Self.isTokenCharacter(text[index]) {
+            text.formIndex(after: &index)
         }
-        return result
+        return String(text[start..<index])
     }
 
     mutating func value() throws(IETF.RFC.`9449`.Error) -> String {
@@ -50,16 +49,16 @@ extension IETF.RFC.`9449`.Challenge.Scanner {
         }
         var result = ""
         while !isAtEnd {
-            let character = characters[index]
-            index += 1
+            let character = text[index]
+            text.formIndex(after: &index)
             switch character {
             case "\"":
                 return result
 
             case "\\":
                 guard !isAtEnd else { break }
-                result.append(characters[index])
-                index += 1
+                result.append(text[index])
+                text.formIndex(after: &index)
 
             default:
                 result.append(character)
