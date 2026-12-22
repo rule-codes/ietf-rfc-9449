@@ -46,5 +46,5 @@ extension IETF.RFC.`9449`.Proof {
 
     public var signature: [Byte] { token.signature }
 
-    public var text: String { token.rawValue }
+    public var text: String { String(decoding: token.serialized, as: UTF8.self) }
 }
