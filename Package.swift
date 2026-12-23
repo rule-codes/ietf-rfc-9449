@@ -16,6 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-7515", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7519", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
@@ -27,6 +28,7 @@ let package = Package(
             name: "IETF RFC 9449",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "IETF RFC 7515", package: "ietf-rfc-7515"),
                 .product(name: "IETF RFC 7519", package: "ietf-rfc-7519"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),

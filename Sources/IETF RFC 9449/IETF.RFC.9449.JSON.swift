@@ -11,17 +11,16 @@ extension IETF.RFC.`9449`.JSON {
 
     static func members(
         _ bytes: [Byte],
-        part: String,
         _ member: (String, IETF.RFC.`8259`.Value) -> Void
     ) throws(IETF.RFC.`9449`.Error) {
         let isObject: Bool
         do throws(IETF.RFC.`8259`.Error) {
             isObject = try IETF.RFC.`8259`.Decode.members(bytes.span, member)
         } catch {
-            throw .init(.invalidProof, reason: "the \(part) is not JSON: \(error)")
+            throw .init(.invalidProof, reason: "the payload is not JSON: \(error)")
         }
         guard isObject else {
-            throw .init(.invalidProof, reason: "the \(part) is not a JSON object")
+            throw .init(.invalidProof, reason: "the payload is not a JSON object")
         }
     }
 

@@ -62,7 +62,7 @@ extension IETF.RFC.`9449`.Proof.Claims {
 
     init(bytes: [Byte]) throws(IETF.RFC.`9449`.Error) {
         var members = Members()
-        try IETF.RFC.`9449`.JSON.members(bytes, part: "payload") { key, value in members.take(key, value) }
+        try IETF.RFC.`9449`.JSON.members(bytes) { key, value in members.take(key, value) }
         try self.init(members)
     }
 

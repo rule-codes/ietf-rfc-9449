@@ -6,15 +6,11 @@
     extension Allocations {
         static let hash = "fUHyO2r2Z3DZ53EsNrWBb0xWXoaNy59IiKCAqksmQEo"
 
-        static let header: IETF.RFC.`8259`.Object = [
-            "typ": "dpop+jwt",
-            "alg": "ES256",
-            "jwk": [
-                "kty": "EC",
-                "x": "l8tFrhx-34tV3hRICRDY9zCkDlpBhF42UQUfWVAWBFs",
-                "y": "9VE4jf_Ok_o64zbTTlcuNJajHmt6v9TDVrU0CdvGRDA",
-                "crv": "P-256",
-            ],
+        static let key: IETF.RFC.`8259`.Object = [
+            "kty": "EC",
+            "x": "l8tFrhx-34tV3hRICRDY9zCkDlpBhF42UQUfWVAWBFs",
+            "y": "9VE4jf_Ok_o64zbTTlcuNJajHmt6v9TDVrU0CdvGRDA",
+            "crv": "P-256",
         ]
 
         static let proof =
@@ -38,10 +34,11 @@
         }
 
         @Test
-        func `Proof.Header.init(json:) keeps the key it is given`() {
-            Self.record("IETF.RFC.`9449`.Proof.Header.init(json:)", expected: 0) {
+        func `Proof.Header.init(_:) keeps the key it is given`() throws {
+            let header = try IETF.RFC.`7515`.Header(algorithm: "ES256", key: Self.key, type: "dpop+jwt")
+            Self.record("IETF.RFC.`9449`.Proof.Header.init(_:)", expected: 0) {
                 do throws(IETF.RFC.`9449`.Error) {
-                    Benchmark.consume(try IETF.RFC.`9449`.Proof.Header(json: Self.header))
+                    Benchmark.consume(try IETF.RFC.`9449`.Proof.Header(header))
                 } catch {
                     Issue.record("the counted call is refused")
                 }
@@ -50,7 +47,7 @@
 
         @Test
         func `Proof.init(_:) builds the token, header and claims it keeps`() {
-            Self.record("IETF.RFC.`9449`.Proof.init(_:)", expected: 10) {
+            Self.record("IETF.RFC.`9449`.Proof.init(_:)", expected: 16) {
                 do throws(IETF.RFC.`9449`.Error) {
                     Benchmark.consume(try IETF.RFC.`9449`.Proof(Self.proof))
                 } catch {

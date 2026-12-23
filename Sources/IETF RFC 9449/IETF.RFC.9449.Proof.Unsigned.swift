@@ -1,5 +1,6 @@
 public import Byte
 public import IETF_RFC
+import IETF_RFC_7515
 public import IETF_RFC_7519
 
 extension IETF.RFC.`9449`.Proof {
@@ -18,11 +19,20 @@ extension IETF.RFC.`9449`.Proof {
         ) throws(IETF.RFC.`9449`.Error) {
             self.header = header
             self.claims = claims
-            self.token = try Self.token(
-                header: IETF.RFC.`9449`.JSON.bytes(header.json),
-                payload: IETF.RFC.`9449`.JSON.bytes(claims.json),
-                signature: []
-            )
+            let jws: IETF.RFC.`7515`.JWS
+            do throws(IETF.RFC.`7515`.Error) {
+                jws = try .init(
+                    header: .init(
+                        algorithm: header.algorithm,
+                        key: header.key,
+                        type: IETF.RFC.`9449`.Proof.Header.type
+                    ),
+                    payload: IETF.RFC.`9449`.JSON.bytes(claims.json)
+                )
+            } catch {
+                throw .init(.invalidProof, reason: "\(error)")
+            }
+            self.token = try Self.token(jws)
         }
     }
 }
@@ -35,17 +45,12 @@ extension IETF.RFC.`9449`.Proof.Unsigned {
         guard !signature.isEmpty else {
             throw .init(.invalidProof, reason: "the proof has no signature")
         }
-        let signed = try Self.token(header: token.header, payload: token.payload, signature: signature)
-        return .init(token: signed, header: header, claims: claims)
+        return .init(token: try Self.token(token.jws.signed(signature)), header: header, claims: claims)
     }
 
-    static func token(
-        header: [Byte],
-        payload: [Byte],
-        signature: [Byte]
-    ) throws(IETF.RFC.`9449`.Error) -> IETF.RFC.`7519`.JWT {
+    static func token(_ jws: IETF.RFC.`7515`.JWS) throws(IETF.RFC.`9449`.Error) -> IETF.RFC.`7519`.JWT {
         do throws(IETF.RFC.`7519`.JWT.Error) {
-            return try IETF.RFC.`7519`.JWT(header: header, payload: payload, signature: signature)
+            return try .init(jws)
         } catch {
             throw .init(.invalidProof, reason: "\(error)")
         }

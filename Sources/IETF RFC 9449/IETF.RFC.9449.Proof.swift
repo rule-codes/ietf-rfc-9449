@@ -1,6 +1,7 @@
 import ASCII
 public import Byte
 public import IETF_RFC
+import IETF_RFC_7515
 public import IETF_RFC_7519
 
 extension IETF.RFC.`9449` {
@@ -27,7 +28,7 @@ extension IETF.RFC.`9449`.Proof {
         guard !token.signature.isEmpty else {
             throw .init(.invalidProof, reason: "the proof has no signature")
         }
-        let header = try Header(bytes: token.header)
+        let header = try Header(token.header)
         let claims = try Claims(bytes: token.payload)
         self.init(token: token, header: header, claims: claims)
     }
@@ -46,5 +47,5 @@ extension IETF.RFC.`9449`.Proof {
 
     public var signature: [Byte] { token.signature }
 
-    public var text: String { String(decoding: token.serialized, as: UTF8.self) }
+    public var text: String { token.jws.description }
 }
