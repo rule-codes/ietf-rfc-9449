@@ -1,3 +1,4 @@
+import Byte
 public import IETF_RFC
 public import IETF_RFC_8259
 
@@ -47,28 +48,56 @@ extension IETF.RFC.`9449`.Proof {
 extension IETF.RFC.`9449`.Proof.Claims {
 
     public init(json: IETF.RFC.`8259`.Object) throws(IETF.RFC.`9449`.Error) {
-        guard let number = json["iat"]?.number else {
+        try self.init(
+            Members(
+                iat: json["iat"],
+                ath: json["ath"],
+                nonce: json["nonce"],
+                jti: json["jti"],
+                htm: json["htm"],
+                htu: json["htu"]
+            )
+        )
+    }
+
+    init(bytes: [Byte]) throws(IETF.RFC.`9449`.Error) {
+        var members = Members()
+        try IETF.RFC.`9449`.JSON.members(bytes, part: "payload") { key, value in members.take(key, value) }
+        try self.init(members)
+    }
+
+    fileprivate struct Members {
+        var iat: IETF.RFC.`8259`.Value?
+        var ath: IETF.RFC.`8259`.Value?
+        var nonce: IETF.RFC.`8259`.Value?
+        var jti: IETF.RFC.`8259`.Value?
+        var htm: IETF.RFC.`8259`.Value?
+        var htu: IETF.RFC.`8259`.Value?
+    }
+
+    private init(_ members: Members) throws(IETF.RFC.`9449`.Error) {
+        guard let number = members.iat?.number else {
             throw .init(.invalidProof, reason: "the member 'iat' is missing or not a number")
         }
         guard let issued = number.int64 else {
             throw .init(.invalidProof, reason: "the member 'iat' is not a whole number of seconds")
         }
         let accessToken: IETF.RFC.`9449`.Hash? =
-            if let text = try IETF.RFC.`9449`.JSON.optionalString(json, "ath") {
+            if let text = try IETF.RFC.`9449`.JSON.optionalString(members.ath, "ath") {
                 try IETF.RFC.`9449`.Hash(text)
             } else {
                 nil
             }
         let nonce: IETF.RFC.`9449`.Nonce? =
-            if let text = try IETF.RFC.`9449`.JSON.optionalString(json, "nonce") {
+            if let text = try IETF.RFC.`9449`.JSON.optionalString(members.nonce, "nonce") {
                 try IETF.RFC.`9449`.Nonce(text)
             } else {
                 nil
             }
         try self.init(
-            identifier: IETF.RFC.`9449`.JSON.string(json, "jti"),
-            method: IETF.RFC.`9449`.JSON.string(json, "htm"),
-            target: IETF.RFC.`9449`.JSON.string(json, "htu"),
+            identifier: IETF.RFC.`9449`.JSON.string(members.jti, "jti"),
+            method: IETF.RFC.`9449`.JSON.string(members.htm, "htm"),
+            target: IETF.RFC.`9449`.JSON.string(members.htu, "htu"),
             issued: issued,
             accessToken: accessToken,
             nonce: nonce
@@ -89,5 +118,20 @@ extension IETF.RFC.`9449`.Proof.Claims {
             members.append((key: "nonce", value: .string(nonce.value)))
         }
         return .init(members)
+    }
+}
+
+extension IETF.RFC.`9449`.Proof.Claims.Members {
+
+    mutating func take(_ key: String, _ value: IETF.RFC.`8259`.Value) {
+        switch key {
+        case "iat": iat = iat ?? value
+        case "ath": ath = ath ?? value
+        case "nonce": nonce = nonce ?? value
+        case "jti": jti = jti ?? value
+        case "htm": htm = htm ?? value
+        case "htu": htu = htu ?? value
+        default: break
+        }
     }
 }

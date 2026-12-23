@@ -27,8 +27,8 @@ extension IETF.RFC.`9449`.Proof {
         guard !token.signature.isEmpty else {
             throw .init(.invalidProof, reason: "the proof has no signature")
         }
-        let header = try Header(json: IETF.RFC.`9449`.JSON.object(token.header, part: "header"))
-        let claims = try Claims(json: IETF.RFC.`9449`.JSON.object(token.payload, part: "payload"))
+        let header = try Header(bytes: token.header)
+        let claims = try Claims(bytes: token.payload)
         self.init(token: token, header: header, claims: claims)
     }
 

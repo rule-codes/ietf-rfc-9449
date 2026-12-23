@@ -1,3 +1,4 @@
+import Byte
 public import IETF_RFC
 public import IETF_RFC_8259
 
@@ -32,12 +33,28 @@ extension IETF.RFC.`9449`.Proof.Header {
     public static let privateMembers = ["d", "p", "q", "dp", "dq", "qi", "oth", "k"]
 
     public init(json: IETF.RFC.`8259`.Object) throws(IETF.RFC.`9449`.Error) {
-        let type = try IETF.RFC.`9449`.JSON.string(json, "typ")
+        try self.init(Members(typ: json["typ"], alg: json["alg"], jwk: json["jwk"]))
+    }
+
+    init(bytes: [Byte]) throws(IETF.RFC.`9449`.Error) {
+        var members = Members()
+        try IETF.RFC.`9449`.JSON.members(bytes, part: "header") { key, value in members.take(key, value) }
+        try self.init(members)
+    }
+
+    fileprivate struct Members {
+        var typ: IETF.RFC.`8259`.Value?
+        var alg: IETF.RFC.`8259`.Value?
+        var jwk: IETF.RFC.`8259`.Value?
+    }
+
+    private init(_ members: Members) throws(IETF.RFC.`9449`.Error) {
+        let type = try IETF.RFC.`9449`.JSON.string(members.typ, "typ")
         guard type.lowercased() == Self.type else {
             throw .init(.invalidProof, reason: "the type is '\(type)', not '\(Self.type)'")
         }
-        let algorithm = try IETF.RFC.`9449`.JSON.string(json, "alg")
-        guard let key = json["jwk"]?.object else {
+        let algorithm = try IETF.RFC.`9449`.JSON.string(members.alg, "alg")
+        guard let key = members.jwk?.object else {
             throw .init(.invalidProof, reason: "the member 'jwk' is missing or not an object")
         }
         try self.init(algorithm: algorithm, key: key)
@@ -49,5 +66,17 @@ extension IETF.RFC.`9449`.Proof.Header {
             (key: "alg", value: .string(algorithm)),
             (key: "jwk", value: .object(key)),
         ])
+    }
+}
+
+extension IETF.RFC.`9449`.Proof.Header.Members {
+
+    mutating func take(_ key: String, _ value: IETF.RFC.`8259`.Value) {
+        switch key {
+        case "typ": typ = typ ?? value
+        case "alg": alg = alg ?? value
+        case "jwk": jwk = jwk ?? value
+        default: break
+        }
     }
 }

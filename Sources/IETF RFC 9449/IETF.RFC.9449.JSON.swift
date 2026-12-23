@@ -9,20 +9,20 @@ extension IETF.RFC.`9449` {
 
 extension IETF.RFC.`9449`.JSON {
 
-    static func object(
+    static func members(
         _ bytes: [Byte],
-        part: String
-    ) throws(IETF.RFC.`9449`.Error) -> IETF.RFC.`8259`.Object {
-        let value: IETF.RFC.`8259`.Value
+        part: String,
+        _ member: (String, IETF.RFC.`8259`.Value) -> Void
+    ) throws(IETF.RFC.`9449`.Error) {
+        let isObject: Bool
         do throws(IETF.RFC.`8259`.Error) {
-            value = try IETF.RFC.`8259`.Decode.parse(bytes)
+            isObject = try IETF.RFC.`8259`.Decode.members(bytes.span, member)
         } catch {
             throw .init(.invalidProof, reason: "the \(part) is not JSON: \(error)")
         }
-        guard let object = value.object else {
+        guard isObject else {
             throw .init(.invalidProof, reason: "the \(part) is not a JSON object")
         }
-        return object
     }
 
     static func bytes(_ object: IETF.RFC.`8259`.Object) -> [Byte] {
@@ -30,10 +30,10 @@ extension IETF.RFC.`9449`.JSON {
     }
 
     static func string(
-        _ object: IETF.RFC.`8259`.Object,
+        _ value: IETF.RFC.`8259`.Value?,
         _ key: String
     ) throws(IETF.RFC.`9449`.Error) -> String {
-        guard let value = object[key] else {
+        guard let value else {
             throw .init(.invalidProof, reason: "the member '\(key)' is missing")
         }
         guard let string = value.string else {
@@ -43,10 +43,10 @@ extension IETF.RFC.`9449`.JSON {
     }
 
     static func optionalString(
-        _ object: IETF.RFC.`8259`.Object,
+        _ value: IETF.RFC.`8259`.Value?,
         _ key: String
     ) throws(IETF.RFC.`9449`.Error) -> String? {
-        guard object[key] != nil else { return nil }
-        return try string(object, key)
+        guard value != nil else { return nil }
+        return try string(value, key)
     }
 }
