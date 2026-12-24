@@ -22,6 +22,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -34,6 +35,7 @@ let package = Package(
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

@@ -1,7 +1,9 @@
 public import IETF_RFC
+import Product_Macro
 
 extension IETF.RFC.`9449` {
 
+    @Memberwise
     @frozen public struct Challenge: Hashable {
 
         public var realm: String?
@@ -12,21 +14,7 @@ extension IETF.RFC.`9449` {
 
         public var explanation: String?
 
-        public var algorithms: [String]
-
-        public init(
-            realm: String? = nil,
-            scope: String? = nil,
-            error: IETF.RFC.`9449`.Code? = nil,
-            explanation: String? = nil,
-            algorithms: [String] = []
-        ) {
-            self.realm = realm
-            self.scope = scope
-            self.error = error
-            self.explanation = explanation
-            self.algorithms = algorithms
-        }
+        public var algorithms: [String] = []
     }
 }
 

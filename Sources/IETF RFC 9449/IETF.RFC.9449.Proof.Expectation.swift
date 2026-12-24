@@ -1,7 +1,9 @@
 public import IETF_RFC
+import Product_Macro
 
 extension IETF.RFC.`9449`.Proof {
 
+    @Memberwise
     @frozen public struct Expectation: Hashable {
 
         public var method: String
@@ -15,22 +17,6 @@ extension IETF.RFC.`9449`.Proof {
         public var nonce: IETF.RFC.`9449`.Nonce?
 
         public var accessToken: IETF.RFC.`9449`.Hash?
-
-        public init(
-            method: String,
-            target: String,
-            issued: ClosedRange<Int64>,
-            algorithms: [String],
-            nonce: IETF.RFC.`9449`.Nonce? = nil,
-            accessToken: IETF.RFC.`9449`.Hash? = nil
-        ) {
-            self.method = method
-            self.target = target
-            self.issued = issued
-            self.algorithms = algorithms
-            self.nonce = nonce
-            self.accessToken = accessToken
-        }
     }
 }
 
