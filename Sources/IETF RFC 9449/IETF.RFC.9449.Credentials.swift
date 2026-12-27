@@ -22,7 +22,9 @@ extension IETF.RFC.`9449`.Credentials {
     public init(field: String) throws(IETF.RFC.`9449`.Error) {
         let trimmed = field.drop(while: \.isWhitespace)
         let scheme = trimmed.prefix { $0 != " " }
-        guard scheme.lowercased() == Self.scheme.lowercased() else {
+        guard scheme.utf8.count == Self.scheme.utf8.count,
+            scheme.lowercased() == Self.scheme.lowercased()
+        else {
             throw .init(.invalidRequest, reason: "the credentials do not use the \(Self.scheme) scheme")
         }
         var token = trimmed.dropFirst(scheme.count).drop { $0 == " " }
