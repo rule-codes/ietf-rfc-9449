@@ -20,15 +20,14 @@ extension IETF.RFC.`9449`.Credentials {
     public static let scheme = "DPoP"
 
     public init(field: String) throws(IETF.RFC.`9449`.Error) {
-        let trimmed = field.trimmingPrefix(while: \.isWhitespace)
-        guard let space = trimmed.firstIndex(of: " "),
-            trimmed[..<space].lowercased() == Self.scheme.lowercased()
-        else {
+        let trimmed = field.drop(while: \.isWhitespace)
+        let scheme = trimmed.prefix { $0 != " " }
+        guard scheme.lowercased() == Self.scheme.lowercased() else {
             throw .init(.invalidRequest, reason: "the credentials do not use the \(Self.scheme) scheme")
         }
-        let token = trimmed[space...].trimmingPrefix(while: { $0 == " " })
-        let end = token.lastIndex { !$0.isWhitespace }.map(token.index(after:)) ?? token.startIndex
-        try self.init(token: String(token[..<end]))
+        var token = trimmed.dropFirst(scheme.count).drop { $0 == " " }
+        while token.last?.isWhitespace == true { _ = token.popLast() }
+        try self.init(token: String(token))
     }
 
     public var field: String { "\(Self.scheme) \(token)" }

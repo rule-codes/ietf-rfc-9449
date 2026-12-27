@@ -33,9 +33,14 @@ extension IETF.RFC.`9449`.Challenge {
 
     static func parameter(_ name: String, _ value: String) -> String {
         var quoted = "\(name)=\""
-        for character in value {
-            if character == "\"" || character == "\\" { quoted.append("\\") }
-            quoted.append(character)
+        var scanner = Scanner(value)
+        while !scanner.isAtEnd {
+            quoted.append(contentsOf: scanner.run { !Scanner.isEscapedByte($0) })
+            if scanner.take(UInt8(ascii: "\"")) {
+                quoted.append("\\\"")
+            } else if scanner.take(UInt8(ascii: "\\")) {
+                quoted.append("\\\\")
+            }
         }
         quoted.append("\"")
         return quoted
@@ -56,14 +61,14 @@ extension IETF.RFC.`9449`.Challenge {
         while !scanner.isAtEnd {
             let name = scanner.token().lowercased()
             scanner.skipSpace()
-            guard !name.isEmpty, scanner.take("=") else {
+            guard !name.isEmpty, scanner.take(UInt8(ascii: "=")) else {
                 throw .init(.invalidRequest, reason: "the challenge has a malformed parameter")
             }
             scanner.skipSpace()
             let value = try scanner.value()
             try assign(name, value)
             scanner.skipSpace()
-            guard scanner.isAtEnd || scanner.take(",") else {
+            guard scanner.isAtEnd || scanner.take(UInt8(ascii: ",")) else {
                 throw .init(.invalidRequest, reason: "the challenge has a malformed parameter list")
             }
             scanner.skipSpace()

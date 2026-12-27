@@ -44,7 +44,6 @@ extension IETF.RFC.`9449`.Proof {
     }
 
     static func base(_ target: String) -> Substring {
-        let end = target.firstIndex { $0 == "?" || $0 == "#" } ?? target.endIndex
-        return target[..<end]
+        target.prefix { $0 != "?" && $0 != "#" }
     }
 }
