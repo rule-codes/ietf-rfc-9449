@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/IETF RFC 9449/IETF.RFC.9449.Proof.Unsigned.swift IETF.RFC.`9449`.Proof.Unsigned.init unrun",
+    "digest": "ec90a01bfe849851",
+    "claim": "unreachable",
+    "reason": "The header of the JWS is made of an algorithm, a key and a type alone. Of these IETF.RFC.7515.Header refuses only an empty algorithm, and Proof.Header.init(algorithm:key:), the one initializer every Proof.Header goes through, refuses that before. The compiler asks for this catch because the initializer of the JWS header can throw.",
+    "writer": 9758
+  },
+  {
+    "place": "Sources/IETF RFC 9449/IETF.RFC.9449.Proof.Unsigned.swift IETF.RFC.`9449`.Proof.Unsigned.token unrun",
+    "digest": "9a801d6260e5dcf6",
+    "claim": "unreachable",
+    "reason": "IETF.RFC.7519.JWT.init(_:) refuses only an empty payload. token(_:) is internal, and its two callers, init(header:claims:) and signed(_:), hand over the payload JSON.bytes writes of Claims.json, an object that always has its four members jti, htm, htu and iat. The compiler asks for this catch because the initializer can throw.",
+    "writer": 9758
+  }
+]
