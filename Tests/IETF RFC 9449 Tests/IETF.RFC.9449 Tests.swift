@@ -159,6 +159,19 @@ extension `IETF.RFC.9449 Tests`.Unit {
     }
 
     @Test
+    func `4.2 claims read from their JSON object are equal`() throws {
+        let claims = try `IETF.RFC.9449 Tests`.Proof.Claims(
+            identifier: "-BwC3ESc6acc2lTc",
+            method: "POST",
+            target: "https://server.example.com/token",
+            issued: 1_562_262_616,
+            accessToken: .init("fUHyO2r2Z3DZ53EsNrWBb0xWXoaNy59IiKCAqksmQEo"),
+            nonce: .init("eyJ7S_zG.eyJH0-Z.HX4w-7v")
+        )
+        #expect(try `IETF.RFC.9449 Tests`.Proof.Claims(json: claims.json) == claims)
+    }
+
+    @Test
     func `4.3 htu is compared without query and fragment`() throws {
         let proof = try `IETF.RFC.9449 Tests`.proof()
         var expectation = `IETF.RFC.9449 Tests`.expectation()
