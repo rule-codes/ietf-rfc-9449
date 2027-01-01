@@ -25,7 +25,7 @@ extension IETF.RFC.`9449`.JSON {
     }
 
     static func bytes(_ object: IETF.RFC.`8259`.Object) -> [Byte] {
-        IETF.RFC.`8259`.Encode.encode(.object(object)).map(Byte.init(bitPattern:))
+        IETF.RFC.`8259`.Encode.encode(.object(object))
     }
 
     static func string(
