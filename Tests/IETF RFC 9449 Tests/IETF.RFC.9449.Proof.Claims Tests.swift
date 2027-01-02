@@ -9,8 +9,8 @@ import Testing
 
     static func proof(_ payload: String) throws -> Proof {
         let token = try IETF.RFC.`7519`.JWT(
-            header: header.utf8.map(Byte.init(bitPattern:)),
-            payload: payload.utf8.map(Byte.init(bitPattern:)),
+            header: [Byte](utf8: header),
+            payload: [Byte](utf8: payload),
             signature: [Byte(bitPattern: 1)]
         )
         return try Proof(token.rawValue)

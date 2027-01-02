@@ -58,7 +58,7 @@ extension `IETF.RFC.9449 Tests` {
                 nonce: nonce
             )
         )
-        return try unsigned.signed([1, 2, 3].map(Byte.init(bitPattern:)))
+        return try unsigned.signed([Byte](bitPatterns: [1, 2, 3]))
     }
 }
 
@@ -84,7 +84,7 @@ extension `IETF.RFC.9449 Tests`.`RFC Example` {
     func `4.1 the signing input is the first two parts of the proof`() throws {
         let proof = try IETF.RFC.`9449`.Proof(`IETF.RFC.9449 Tests`.example)
         let parts = `IETF.RFC.9449 Tests`.example.split(separator: ".")
-        #expect(String(decoding: proof.signingInput.map(\.bitPattern), as: UTF8.self) == "\(parts[0]).\(parts[1])")
+        #expect(String(decoding: proof.signingInput, as: UTF8.self) == "\(parts[0]).\(parts[1])")
     }
 
     @Test
@@ -98,7 +98,7 @@ extension `IETF.RFC.9449 Tests`.`RFC Example` {
                 issued: 1_562_262_616
             )
         )
-        let proof = try unsigned.signed([1, 2, 3].map(Byte.init(bitPattern:)))
+        let proof = try unsigned.signed([Byte](bitPatterns: [1, 2, 3]))
         #expect(!unsigned.signingInput.isEmpty)
         #expect(unsigned.signingInput == proof.signingInput)
     }
@@ -286,8 +286,8 @@ extension `IETF.RFC.9449 Tests`.`Edge Case` {
     @Test
     func `4.2 a proof of another type or without signature is refused`() throws {
         let jwt = try IETF.RFC.`7519`.JWT(
-            header: Array(#"{"typ":"JWT","alg":"ES256","jwk":{"kty":"EC"}}"#.utf8).map(Byte.init(bitPattern:)),
-            payload: Array(#"{"jti":"a","htm":"GET","htu":"https://a.example","iat":1}"#.utf8).map(Byte.init(bitPattern:)),
+            header: [Byte](utf8: #"{"typ":"JWT","alg":"ES256","jwk":{"kty":"EC"}}"#),
+            payload: [Byte](utf8: #"{"jti":"a","htm":"GET","htu":"https://a.example","iat":1}"#),
             signature: [Byte(bitPattern: 1)]
         )
         #expect(throws: IETF.RFC.`9449`.Error(.invalidProof, reason: "the type is 'JWT', not 'dpop+jwt'")) {
